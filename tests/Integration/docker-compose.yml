@@ -1,0 +1,25 @@
+# Ambiente descartável: mesma imagem e mesmo MariaDB da produção, mailcow e DNS falsos.
+name: servicemailcow-test
+services:
+  db:
+    image: mariadb:12.3.3
+    environment: {MARIADB_DATABASE: fb, MARIADB_USER: fb, MARIADB_PASSWORD: fb, MARIADB_RANDOM_ROOT_PASSWORD: "1"}
+    healthcheck: {test: [CMD, healthcheck.sh, --connect, --innodb_initialized], interval: 2s, retries: 60}
+    tmpfs: [/var/lib/mysql]
+    networks: [default]
+  fake:
+    image: &fb fossbilling/fossbilling@sha256:2087eaaa064837fd2d6bd8bf6f42cb23b612c0156546eb3cd5e74677c29e8707
+    command: [sh, -c, "php /tests/Integration/dns.php & exec php -S 0.0.0.0:80 /tests/Integration/router.php"]
+    volumes: ["../:/tests:ro"]
+    networks:
+      default: {ipv4_address: 172.31.250.53, aliases: [mail.test]}
+  app:
+    image: *fb
+    environment: {APP_ENV: test, SERVICEMAILCOW_CLOUDFLARE_API: "http://mail.test/client/v4"}
+    volumes: ["../../Servicemailcow:/var/www/html/modules/Servicemailcow:ro"]
+    dns: [172.31.250.53]
+    ports: ["127.0.0.1:18080:80"]
+    depends_on: {db: {condition: service_healthy}, fake: {condition: service_started}}
+networks:
+  default:
+    ipam: {config: [{subnet: 172.31.250.0/24}]}

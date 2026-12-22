@@ -1,0 +1,46 @@
+<div class="card-body">
+    <form method="post" action="{{ 'product/update_config'|api_url }}" {{ fb_api_form({message: 'Plano atualizado'}) }}>
+        <h3 class="card-title">Limites do plano</h3>
+        <p class="text-secondary">Os limites valem para cada domínio. O armazenamento máximo do cliente é a cota por domínio vezes o número de domínios.</p>
+        <div class="row g-3">
+            <div class="col-lg-4">
+                <label class="form-label" for="mc-max_domains">Domínios por pedido</label>
+                <input type="number" min="1" required class="form-control" id="mc-max_domains" name="config[max_domains]" value="{{ product.config.max_domains|default(1) }}">
+            </div>
+            <div class="col-lg-4">
+                <label class="form-label" for="mc-domain_quota_mb">Cota por domínio (MB)</label>
+                <input type="number" min="1" required class="form-control" id="mc-domain_quota_mb" name="config[domain_quota_mb]" value="{{ product.config.domain_quota_mb|default(10240) }}">
+            </div>
+            <div class="col-lg-4">
+                <label class="form-label" for="mc-mailboxes_per_domain">Caixas por domínio</label>
+                <input type="number" min="1" required class="form-control" id="mc-mailboxes_per_domain" name="config[mailboxes_per_domain]" value="{{ product.config.mailboxes_per_domain|default(10) }}">
+            </div>
+            <div class="col-lg-4">
+                <label class="form-label" for="mc-aliases_per_domain">Aliases por domínio</label>
+                <input type="number" min="1" required class="form-control" id="mc-aliases_per_domain" name="config[aliases_per_domain]" value="{{ product.config.aliases_per_domain|default(50) }}">
+            </div>
+            <div class="col-lg-4">
+                <label class="form-label" for="mc-mailbox_max_quota_mb">Cota máxima por caixa (MB)</label>
+                <input type="number" min="1" required class="form-control" id="mc-mailbox_max_quota_mb" name="config[mailbox_max_quota_mb]" value="{{ product.config.mailbox_max_quota_mb|default(10240) }}">
+            </div>
+            <div class="col-lg-4">
+                <label class="form-label" for="mc-mailbox_default_quota_mb">Cota padrão por caixa (MB)</label>
+                <input type="number" min="1" required class="form-control" id="mc-mailbox_default_quota_mb" name="config[mailbox_default_quota_mb]" value="{{ product.config.mailbox_default_quota_mb|default(1024) }}">
+            </div>
+            <div class="col-lg-4">
+                <label class="form-label" for="mc-rate_value">Limite de envio por domínio</label>
+                <input type="number" min="1" required class="form-control" id="mc-rate_value" name="config[rate_value]" value="{{ product.config.rate_value|default(500) }}">
+            </div>
+            <div class="col-lg-4">
+                <label class="form-label" for="mc-rate_frame">Período do limite de envio</label>
+                <select class="form-select" id="mc-rate_frame" name="config[rate_frame]">
+                    {% for value, label in {'d': 'Dia', 'h': 'Hora', 'm': 'Minuto', 's': 'Segundo'} %}
+                    <option value="{{ value }}"{% if product.config.rate_frame|default('d') == value %} selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <input type="hidden" name="id" value="{{ product.id }}">
+        <div class="d-flex justify-content-end mt-3"><button class="btn btn-primary" type="submit">Salvar</button></div>
+    </form>
+</div>

@@ -1,0 +1,303 @@
+{% if order.status == 'active' %}
+<div class="card mb-4" id="mailcow-service" data-order="{{ order.id }}">
+    <div class="card-header"><h2 class="mb-0">E-mail com seu domínio</h2></div>
+    <div class="card-body">
+        <p>
+            {{ service.domains|length }} de {{ service.limits.max_domains }} domínio(s).
+            Em cada um: {{ service.limits.mailboxes_per_domain }} caixas,
+            {{ (service.limits.domain_quota_mb / 1024)|round(1) }} GB e
+            {{ service.limits.rate_value }} envios por {{ {'s': 'segundo', 'm': 'minuto', 'h': 'hora', 'd': 'dia'}[service.limits.rate_frame] }}.
+        </p>
+
+        {% for d in service.domains %}
+        <div class="border rounded p-3 mb-3" data-domain="{{ d.id }}">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <strong>{{ d.domain }}</strong>
+                <span class="badge {{ d.status == 'active' ? 'bg-success' : 'bg-warning text-dark' }}">{{ d.status == 'active' ? 'Ativo' : 'Aguardando verificação' }}</span>
+            </div>
+            {% if d.status == 'active' %}
+                <details class="mt-2" data-dns>
+                    <summary>Registros DNS <span class="badge bg-secondary" data-summary>Conferindo…</span></summary>
+                    <p class="small text-secondary mt-2 mb-1">Crie estes registros no seu provedor de DNS. Alterações podem demorar a propagar. Se o provedor completar o nome com o seu domínio, informe só a parte antes dele (ou @ para o próprio domínio).</p>
+                    <div data-records></div>
+                </details>
+                <div class="mt-2 d-flex gap-2">
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-action="records">Conferir DNS de novo</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-action="remove">Remover</button>
+                </div>
+            {% else %}
+                <p class="mt-2 mb-1"><strong>Etapa 1 de 2: provar que o domínio é seu.</strong> Crie este registro no seu provedor de DNS e clique em Verificar. Os registros do e-mail (MX, SPF, DKIM e outros) aparecem aqui na etapa 2, depois da verificação.</p>
+                <table class="table table-sm table-bordered">
+                    <tr><th>Tipo</th><td>TXT</td></tr>
+                    <tr><th>Nome</th><td><div class="d-flex justify-content-between align-items-center gap-2"><code class="text-break user-select-all">{{ d.verify_host }}</code><button type="button" class="btn btn-outline-primary btn-sm flex-shrink-0" data-action="copy" data-copy="{{ d.verify_host }}">Copiar</button></div></td></tr>
+                    <tr><th>Valor</th><td><div class="d-flex justify-content-between align-items-center gap-2"><code class="text-break user-select-all">{{ d.verify_value }}</code><button type="button" class="btn btn-outline-primary btn-sm flex-shrink-0" data-action="copy" data-copy="{{ d.verify_value }}">Copiar</button></div></td></tr>
+                </table>
+                <button type="button" class="btn btn-primary btn-sm" data-action="verify">Verificar</button>
+                <button type="button" class="btn btn-outline-danger btn-sm" data-action="remove">Remover</button>
+            {% endif %}
+                <details class="mt-3" data-auto>
+                    <summary>Configurar automaticamente pelo Cloudflare</summary>
+                    <ol class="small mt-2 mb-2">
+                        <li><a href="https://dash.cloudflare.com/profile/api-tokens?permissionGroupKeys=%5B%7B%22key%22%3A%22zone%22%2C%22type%22%3A%22read%22%7D%2C%7B%22key%22%3A%22dns%22%2C%22type%22%3A%22edit%22%7D%5D&amp;accountId=*&amp;zoneId=all&amp;name={{ ('E-mail ' ~ d.domain)|url_encode }}" target="_blank" rel="noopener noreferrer">Crie um token no Cloudflare</a> com as permissões Zona: Ler e DNS: Editar. Em recursos da zona, escolha só o domínio em que está <strong>{{ d.domain }}</strong>.</li>
+                        <li>Cole o token aqui e veja o que vai mudar. Nada é alterado antes de você confirmar.</li>
+                        <li>Depois de aplicar, apague o token no Cloudflare. Nós não o guardamos.</li>
+                    </ol>
+                    <div class="d-flex gap-2">
+                        <input type="password" class="form-control" data-token placeholder="Token do Cloudflare" aria-label="Token do Cloudflare" autocomplete="off" spellcheck="false" maxlength="200">
+                        <button type="button" class="btn btn-outline-primary btn-sm flex-shrink-0" data-action="preview">Ver o que vai mudar</button>
+                    </div>
+                    <div class="mt-2" data-plan role="status"></div>
+                </details>
+        </div>
+        {% endfor %}
+
+        {% if service.domains|length < service.limits.max_domains %}
+        <form class="d-flex gap-2 mb-4" data-add>
+            <input class="form-control" name="domain" placeholder="exemplo.com.br" aria-label="Domínio" required maxlength="253">
+            <button class="btn btn-primary" type="submit">Adicionar</button>
+        </form>
+        {% endif %}
+
+        <h3>Painel de administração</h3>
+        {% if service.domains|filter(d => d.status == 'active')|length > 0 %}
+        <p>Crie caixas de e-mail, aliases e filtros. O painel abre em outra aba, sem pedir senha.</p>
+        <button type="button" class="btn btn-primary" data-action="login">Abrir painel de e-mail</button>
+        <details class="mt-3">
+            <summary>Entrar com usuário e senha</summary>
+            <p class="mt-2">Para entrar direto em <a href="{{ service.panel_url }}/domainadmin" target="_blank" rel="noopener">{{ service.panel_url }}/domainadmin</a>, use o usuário <code>{{ service.username }}</code> e gere uma senha.</p>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-action="password">Gerar nova senha do painel</button>
+            <div class="alert alert-info mt-3 d-none" data-password role="status"></div>
+        </details>
+        {% else %}
+        <p>O painel para criar caixas de e-mail fica disponível depois que um domínio for ativado.</p>
+        {% endif %}
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const root = document.getElementById('mailcow-service');
+    const call = function (button, method, params, done) {
+        button.disabled = true;
+        FOSSBilling.api.client.post('servicemailcow/' + method, Object.assign({order_id: root.dataset.order}, params),
+            function (result) { button.disabled = false; done(result); },
+            function (error) { button.disabled = false; FOSSBilling.message(error.message, 'error'); });
+    };
+    const reload = function () { window.location.reload(); };
+    // Alternativa para navegadores que bloqueiam navigator.clipboard.
+    const copyFallback = function (text) {
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        const copied = document.execCommand('copy');
+        area.remove();
+        return copied ? Promise.resolve() : Promise.reject(new Error('copy'));
+    };
+    const copyText = function (text) {
+        return navigator.clipboard
+            ? navigator.clipboard.writeText(text).catch(function () { return copyFallback(text); })
+            : copyFallback(text);
+    };
+    const copyButton = function (text) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn btn-outline-primary btn-sm flex-shrink-0';
+        button.dataset.action = 'copy';
+        button.dataset.copy = text;
+        button.textContent = 'Copiar';
+        return button;
+    };
+    const showRecords = function (box, records) {
+        const line = function (label, text, copy) {
+            const row = document.createElement('div');
+            row.className = 'd-flex align-items-center gap-2 mt-2';
+            const name = document.createElement('span');
+            name.className = 'small text-secondary flex-shrink-0';
+            name.style.width = '5rem';
+            name.textContent = label;
+            const code = document.createElement('code');
+            code.className = 'text-break user-select-all flex-grow-1';
+            code.style.minWidth = '0';
+            // A chave DKIM tem centenas de caracteres: rola em vez de esticar o bloco.
+            code.style.maxHeight = '6em';
+            code.style.overflowY = 'auto';
+            code.textContent = text;
+            row.append(name, code);
+            if (copy) { row.append(copyButton(text)); }
+            return row;
+        };
+        const items = records.map(function (r) {
+            const item = document.createElement('div');
+            item.className = 'border rounded p-2 mb-2';
+            item.dataset.record = r.type;
+            const head = document.createElement('div');
+            head.className = 'd-flex justify-content-between align-items-center';
+            const type = document.createElement('strong');
+            type.textContent = r.type;
+            const badge = document.createElement('span');
+            badge.className = 'badge ' + (r.ok === null ? 'bg-secondary' : (r.ok ? 'bg-success' : 'bg-warning text-dark'));
+            badge.textContent = r.ok === null ? 'Opcional' : (r.ok ? 'OK' : 'Pendente');
+            head.append(type, badge);
+            item.append(head, line('Nome', r.host, true));
+            if (r.priority !== undefined) { item.append(line('Prioridade', String(r.priority), false)); }
+            item.append(line('Valor', r.value, true));
+            if (r.note) {
+                const note = document.createElement('div');
+                note.className = 'small text-secondary mt-2';
+                note.textContent = r.note;
+                item.append(note);
+            }
+            return item;
+        });
+        const pending = records.filter(function (r) { return r.ok === false; }).length;
+        const summary = box.querySelector('[data-summary]');
+        summary.textContent = pending ? pending + ' pendente(s)' : 'Tudo certo';
+        summary.className = 'badge ' + (pending ? 'bg-warning text-dark' : 'bg-success');
+        box.querySelector('[data-dns]').open = pending > 0;
+        box.querySelector('[data-records]').replaceChildren(...items);
+    };
+    const loadRecords = function (box) {
+        const button = box.querySelector('[data-action="records"]');
+        const summary = box.querySelector('[data-summary]');
+        summary.textContent = 'Conferindo…';
+        summary.className = 'badge bg-secondary';
+        button.disabled = true;
+        FOSSBilling.api.client.post('servicemailcow/domain_records', {order_id: root.dataset.order, id: box.dataset.domain},
+            function (records) { button.disabled = false; showRecords(box, records); },
+            function (error) { button.disabled = false; summary.textContent = 'Não foi possível conferir'; FOSSBilling.message(error.message, 'error'); });
+    };
+
+    const element = function (tag, className, text) {
+        const node = document.createElement(tag);
+        node.className = className;
+        if (text !== undefined) { node.textContent = text; }
+        return node;
+    };
+    const showPlan = function (box, plan) {
+        const out = box.querySelector('[data-plan]');
+        const nodes = plan.changes.map(function (c) {
+            const item = element('div', 'border rounded p-2 mb-2');
+            item.dataset.change = c.action;
+            const names = {create: ['Criar', 'bg-success'], update: ['Alterar', 'bg-warning text-dark'], delete: ['Remover', 'bg-danger']}[c.action];
+            const head = element('div', 'd-flex gap-2 align-items-center flex-wrap');
+            head.append(element('span', 'badge ' + names[1], names[0]), element('strong', '', c.type), element('code', 'text-break', c.host));
+            item.append(head);
+            if (c.before) { item.append(element('div', 'small text-break mt-1', (c.action === 'delete' ? 'Atual: ' : 'De: ') + c.before)); }
+            if (c.value) { item.append(element('div', 'small text-break mt-1', (c.action === 'update' ? 'Para: ' : 'Valor: ') + c.value)); }
+            return item;
+        });
+        plan.warnings.forEach(function (text) { nodes.push(element('div', 'alert alert-warning py-2 mb-2', text)); });
+        if (!plan.changes.length) {
+            nodes.push(element('p', 'mb-0', plan.warnings.length ? 'Não há nada que possamos mudar automaticamente.' : 'Todos os registros já estão certos no Cloudflare.'));
+        } else {
+            if (plan.replaces_mx) {
+                const label = element('label', 'd-block border border-danger rounded p-2 mb-2');
+                const check = document.createElement('input');
+                check.type = 'checkbox';
+                check.className = 'form-check-input me-2';
+                check.dataset.replaceMx = '';
+                label.append(check, 'Trocar também o MX agora. As mensagens novas deixam de chegar ao seu serviço de e-mail atual. Crie suas caixas no painel antes; sem marcar esta opção, o MX fica como está.');
+                nodes.push(label);
+            }
+            const apply = element('button', 'btn btn-primary btn-sm', 'Aplicar no Cloudflare');
+            apply.type = 'button';
+            apply.dataset.action = 'apply';
+            apply.dataset.hash = plan.hash;
+            nodes.push(apply);
+        }
+        out.replaceChildren(...nodes);
+    };
+    const applyPlan = function (box, button) {
+        const out = box.querySelector('[data-plan]');
+        const input = box.querySelector('[data-token]');
+        const check = out.querySelector('[data-replace-mx]');
+        const keepsMx = check && !check.checked;
+        const params = {order_id: root.dataset.order, id: box.dataset.domain};
+        const applyParams = Object.assign({token: input.value, hash: button.dataset.hash, replace_mx: check && check.checked ? 1 : 0}, params);
+        const say = function (text) { out.replaceChildren(element('p', 'mb-0', text)); };
+        const fail = function (error) { say(error.message); FOSSBilling.message(error.message, 'error'); };
+        const post = function (method, data, done, failed) { FOSSBilling.api.client.post('servicemailcow/' + method, data, done, failed || fail); };
+        const finish = function () {
+            input.value = '';
+            const again = element('button', 'btn btn-outline-primary btn-sm mt-2', 'Atualizar página');
+            again.type = 'button';
+            again.addEventListener('click', reload);
+            out.replaceChildren(element('div', 'alert alert-success mb-0', 'Registros gravados no Cloudflare.' + (keepsMx ? ' O MX não foi trocado: o e-mail continua chegando ao serviço atual.' : '')
+                + ' A conferência de DNS pode levar até 30 minutos para mostrar a mudança. Agora apague o token no Cloudflare.'), again);
+        };
+        const apply = function () {
+            post('dns_apply', applyParams, function (status) {
+                if (status === 'verify') { say('Aguardando o DNS para provar que o domínio é seu. Não feche esta página…'); setTimeout(function () { verify(8); }, 10000); } else { finish(); }
+            });
+        };
+        // O intervalo evita consultar cedo demais: a resposta "não existe" ficaria em cache no DNS.
+        const verify = function (attempts) {
+            post('domain_verify', params, apply, function (error) {
+                if (Number(error.code) === 1404 && attempts > 1) { setTimeout(function () { verify(attempts - 1); }, 15000); return; }
+                fail(Number(error.code) === 1404 ? {message: 'O registro de verificação foi criado, mas o DNS ainda não o mostra. Volte em até 30 minutos e repita a prévia.'} : error);
+            });
+        };
+        say('Aplicando…');
+        apply();
+    };
+
+    root.addEventListener('click', function (event) {
+        const button = event.target.closest('button[data-action]');
+        if (!button) { return; }
+        const box = button.closest('[data-domain]');
+        const id = box ? box.dataset.domain : null;
+        switch (button.dataset.action) {
+            case 'verify': call(button, 'domain_verify', {id: id}, reload); break;
+            case 'records': loadRecords(box); break;
+            case 'preview':
+                box.querySelector('[data-plan]').replaceChildren();
+                call(button, 'dns_preview', {id: id, token: box.querySelector('[data-token]').value}, function (plan) { showPlan(box, plan); });
+                break;
+            case 'apply': applyPlan(box, button); break;
+            case 'copy':
+                copyText(button.dataset.copy).then(
+                    function () {
+                        button.textContent = 'Copiado';
+                        button.classList.replace('btn-outline-primary', 'btn-success');
+                        setTimeout(function () { button.textContent = 'Copiar'; button.classList.replace('btn-success', 'btn-outline-primary'); }, 2000);
+                    },
+                    function () { FOSSBilling.message('Não foi possível copiar. Clique no valor para selecioná-lo e use Ctrl+C.', 'error'); });
+                break;
+            case 'remove':
+                // Dois cliques em vez de confirm(), que bloqueia a página.
+                if (!button.dataset.sure) { button.dataset.sure = '1'; button.textContent = 'Clique de novo para remover'; return; }
+                call(button, 'domain_remove', {id: id}, reload); break;
+            case 'login': {
+                // A aba é aberta no clique; depois da resposta o navegador a bloquearia.
+                const tab = window.open('about:blank', '_blank');
+                if (tab) { tab.opener = null; }
+                button.disabled = true;
+                FOSSBilling.api.client.post('servicemailcow/panel_login', {order_id: root.dataset.order},
+                    function (url) { button.disabled = false; if (tab) { tab.location.replace(url); } else { window.location.assign(url); } },
+                    function (error) { button.disabled = false; if (tab) { tab.close(); } FOSSBilling.message(error.message, 'error'); });
+                break;
+            }
+            case 'password':
+                call(button, 'panel_password', {}, function (r) {
+                    const out = root.querySelector('[data-password]');
+                    const secret = document.createElement('code');
+                    secret.className = 'text-break user-select-all mx-1';
+                    secret.textContent = r.password;
+                    out.replaceChildren('Senha de ' + r.username + ':', secret, copyButton(r.password), document.createElement('br'), 'Guarde agora: ela não será mostrada de novo.');
+                    out.classList.remove('d-none');
+                });
+        }
+    });
+    root.querySelectorAll('[data-dns]').forEach(function (dns) { loadRecords(dns.closest('[data-domain]')); });
+    const form = root.querySelector('form[data-add]');
+    if (form) {
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            call(form.querySelector('button'), 'domain_add', {domain: form.elements.domain.value}, reload);
+        });
+    }
+});
+</script>
+{% endif %}

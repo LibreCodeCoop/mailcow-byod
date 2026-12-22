@@ -1,0 +1,13 @@
+{% block subject %}[{{ guest.system_company.name }}] {{ order.title|default('') }} renovado{% endblock %}
+{% block content %}
+{% set order = order|default({}) %}
+<!DOCTYPE html>
+<html>
+<body>
+    <p>Olá, {{ c.first_name|default('') }}.</p>
+    <p><strong>{{ order.title|default('') }}</strong>: A renovação foi concluída.</p>
+    <p><a href="{{ "order/service/manage/#{order.id|default('')}"|url(area: 'client') }}">Abrir o serviço</a></p>
+    <p>{{ guest.system_email.signature }}</p>
+</body>
+</html>
+{% endblock %}

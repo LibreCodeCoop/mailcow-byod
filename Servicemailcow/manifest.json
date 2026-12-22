@@ -1,0 +1,12 @@
+{
+  "id": "servicemailcow",
+  "type": "mod",
+  "name": "Mailcow e-mail (domínio próprio)",
+  "description": "Vende hospedagem de e-mail no mailcow com domínios do próprio cliente.",
+  "author": "LibreCode",
+  "author_url": "https://librecode.coop",
+  "homepage_url": "https://librecode.coop",
+  "license": "AGPL-3.0-or-later",
+  "version": "0.1.0",
+  "minimum_fossbilling_version": "0.8.9"
+}

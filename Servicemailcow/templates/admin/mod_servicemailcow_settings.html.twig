@@ -1,0 +1,39 @@
+{% extends request.ajax ? 'layout_blank.html.twig' : 'layout_default.html.twig' %}
+{% block meta_title %}Mailcow{% endblock %}
+{% set active_menu = 'system' %}
+{% block content %}
+{% set s = admin.servicemailcow_settings_get({}) %}
+<div class="card">
+    <div class="card-header"><h3 class="card-title">Conexão com o mailcow</h3></div>
+    <form method="post" action="{{ 'servicemailcow/settings_save'|api_url(role: 'admin') }}" {{ fb_api_form({message: 'Configuração salva'}) }}>
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="form-label" for="mc-url">Endereço do mailcow</label>
+                <input class="form-control" id="mc-url" name="api_url" type="url" value="{{ s.api_url }}" placeholder="https://mail.exemplo.com" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="mc-key">Chave da API (leitura e escrita)</label>
+                <input class="form-control" id="mc-key" name="api_key" type="password" autocomplete="off" placeholder="{{ s.has_key ? 'Já configurada; preencha só para trocar' : '' }}">
+                <div class="form-text">Esta chave administra o servidor inteiro. No mailcow, libere apenas o IP deste FOSSBilling.</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="mc-host">Servidor de e-mail (MX)</label>
+                <input class="form-control" id="mc-host" name="mail_host" value="{{ s.mail_host }}" placeholder="mail.exemplo.com" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="mc-reserved">Domínios reservados</label>
+                <textarea class="form-control" id="mc-reserved" name="reserved_domains" rows="4">{{ s.reserved_domains }}</textarea>
+                <div class="form-text">Um por linha. Eles e seus subdomínios não podem ser contratados.</div>
+            </div>
+            <label class="form-check">
+                <input class="form-check-input" type="checkbox" name="restart_sogo" value="1"{% if s.restart_sogo %} checked{% endif %}>
+                <span class="form-check-label">Reiniciar o SOGo a cada domínio novo (o webmail de todos fica alguns segundos fora do ar)</span>
+            </label>
+        </div>
+        <div class="card-footer d-flex gap-2 justify-content-end">
+            <a class="btn btn-outline-primary" href="{{ 'servicemailcow/connection_test'|api_url(role: 'admin') }}" {{ fb_api_link({message: 'Conexão OK'}) }}>Testar conexão</a>
+            <button class="btn btn-primary" type="submit">Salvar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

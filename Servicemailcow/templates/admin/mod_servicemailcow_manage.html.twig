@@ -1,0 +1,18 @@
+<div class="card-body">
+    <h3 class="card-title">Mailcow</h3>
+    <p>Administrador de domínio: <code>{{ service.username }}</code>{% if service.suspended %} <span class="badge bg-warning">Bloqueado</span>{% endif %}</p>
+    <table class="table table-sm">
+        <thead><tr><th>Domínio</th><th>Situação</th></tr></thead>
+        <tbody>
+        {% for d in service.domains %}
+            <tr><td>{{ d.domain }}</td><td>{{ d.status }}</td></tr>
+        {% else %}
+            <tr><td colspan="2">Nenhum domínio.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="card-footer d-flex flex-wrap gap-2 justify-content-end">
+    {{ order_actions|default('') }}
+    <a class="btn btn-primary" href="{{ 'servicemailcow/plan_apply'|api_url(query: { 'order_id': order.id }) }}" {{ fb_api_link({modal: {type: 'confirm', title: 'Reaplicar os limites do plano?'}, message: 'Limites aplicados'}) }}>Reaplicar limites</a>
+</div>

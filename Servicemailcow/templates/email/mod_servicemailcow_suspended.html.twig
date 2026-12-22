@@ -1,0 +1,14 @@
+{% block subject %}[{{ guest.system_company.name }}] {{ order.title|default('') }} suspenso{% endblock %}
+{% block content %}
+{% set order = order|default({}) %}
+<!DOCTYPE html>
+<html>
+<body>
+    <p>Olá, {{ c.first_name|default('') }}.</p>
+    <p><strong>{{ order.title|default('') }}</strong>: Login, envio e recebimento de e-mail estão bloqueados. As mensagens já guardadas não foram apagadas.</p>
+    {% if order.reason|default('') %}<p>Motivo: {{ order.reason }}</p>{% endif %}
+    <p><a href="{{ "order/service/manage/#{order.id|default('')}"|url(area: 'client') }}">Abrir o serviço</a></p>
+    <p>{{ guest.system_email.signature }}</p>
+</body>
+</html>
+{% endblock %}
