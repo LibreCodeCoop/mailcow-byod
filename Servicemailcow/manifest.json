@@ -1,12 +1,17 @@
 {
+  "manifest_version": 1,
+  "type": "module",
   "id": "servicemailcow",
-  "type": "mod",
-  "name": "Mailcow e-mail (domínio próprio)",
-  "description": "Vende hospedagem de e-mail no mailcow com domínios do próprio cliente.",
-  "author": "LibreCode",
-  "author_url": "https://librecode.coop",
-  "homepage_url": "https://librecode.coop",
-  "license": "AGPL-3.0-or-later",
+  "name": "Mailcow Email Hosting",
   "version": "0.1.0",
-  "minimum_fossbilling_version": "0.8.9"
+  "description": "Sell email hosting on your mailcow server using each customer's own domain, with ownership verification, DNS setup and one-click panel access. The interface is in Brazilian Portuguese.",
+  "author": {
+    "name": "LibreCode",
+    "url": "https://librecode.coop"
+  },
+  "license": "AGPL-3.0-or-later",
+  "homepage_url": "https://github.com/LibreCodeCoop/mailcow-byod",
+  "requires": {
+    "fossbilling": ">=0.8.9"
+  }
 }

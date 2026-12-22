@@ -1,5 +1,19 @@
 # Servicemailcow
 
+**English summary.** FOSSBilling module to sell email hosting on your own [mailcow](https://mailcow.email) server, using
+each customer's own domain. Requires FOSSBilling 0.8.9 or later. The interface is currently in Brazilian Portuguese only.
+
+- Product limits for domains, mailboxes, storage and sending rate, enforced per domain.
+- Domain ownership check by TXT record before anything is created in mailcow.
+- Suspend, unsuspend, renew, cancel and delete are applied to mailcow. Cancelling never deletes mail.
+- DNS screen with the status of each record, and optional automatic setup through Cloudflare. The token is never stored.
+- One-click access to the mailcow domain administrator panel.
+
+To install, extract the release ZIP into `modules/Servicemailcow/`, activate it under **Extensions**, and enter your mailcow
+address and a read-write API key restricted to the FOSSBilling server's IP. Full documentation follows in Portuguese.
+
+---
+
 Módulo do FOSSBilling para vender e-mail no mailcow com o domínio do próprio cliente.
 Desenvolvido e testado com FOSSBilling 0.8.9.
 
@@ -79,8 +93,10 @@ painel de e-mail. Entrar com usuário e senha continua possível.
 
 1. Extraia o ZIP da versão em `modules/Servicemailcow/` do FOSSBilling. O `manifest.json` deve ficar direto nessa pasta.
 2. No mailcow, crie uma chave de API de leitura e escrita, liberada só para o IP do FOSSBilling.
-3. Em **Extensões**, ative o módulo e preencha a configuração. Inclua seus próprios domínios em **Domínios reservados**.
-4. Crie um produto do tipo **Mailcow** e defina os limites.
+3. No mailcow, confira a cota do modelo de caixa **Default**. Se for 0 (ilimitada), o cliente recebe "Cota ilimitada
+   proibida pela ACL" ao criar caixas com o valor sugerido. O modelo vale para o servidor inteiro.
+4. Em **Extensões**, ative o módulo e preencha a configuração. Inclua seus próprios domínios em **Domínios reservados**.
+5. Crie um produto do tipo **Mailcow** e defina os limites.
 
 Para atualizar, faça uma cópia da pasta e substitua os arquivos: o FOSSBilling 0.8.9 não atualiza extensões pelo painel.
 
@@ -92,7 +108,8 @@ Para atualizar, faça uma cópia da pasta e substitua os arquivos: o FOSSBilling
 ## Limitações
 
 - Não há limite de envio ou armazenamento somado por cliente, só por domínio.
-- Sem a opção de reiniciar o SOGo, um domínio novo só aparece no webmail após o próximo reinício dele.
+- Sem a opção de reiniciar o SOGo, um domínio novo só abre no webmail após o próximo reinício dele. Quem tentar
+  antes recebe "Unauthorized", e a recusa ainda pode ficar alguns minutos em cache depois do reinício.
 - Depois de mudar os limites de um pedido, use **Reaplicar limites**. O mailcow recusa valores abaixo do que já está em uso.
 - A posse do domínio é conferida só na ativação.
 - A tela de DNS não mostra os registros de MTA-STS nem os SRV de portas fora do padrão.

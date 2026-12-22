@@ -232,6 +232,7 @@ $staff->page('/admin/staff/login');
 $staff->call('guest/staff/login', ['email' => 'admin@example.com', 'password' => 'Teste12345']);
 check('tela do pedido', str_contains($staff->page("/admin/order/manage/$order"), $user));
 check('tela do produto', str_contains($staff->page("/admin/product/manage/$product"), 'Limites do plano'));
+check('lista de extensões aceita o manifesto', str_contains($staff->page('/admin/extension'), 'Mailcow Email Hosting'));
 check('tela de configuração', str_contains($staff->page('/admin/extension/settings/servicemailcow'), 'Conexão com o mailcow'));
 
 // Exclusão
