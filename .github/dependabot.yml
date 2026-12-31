@@ -13,8 +13,15 @@ updates:
     directory: /
     patterns: ["*"]
     multi-ecosystem-group: all-dependencies
+    ignore:
+      # O módulo aceita PHP 8.2, e o PHPUnit 12 exige PHP 8.3.
+      - dependency-name: "phpunit/phpunit"
+        versions: [">=12"]
 
   - package-ecosystem: docker-compose
     directory: /tests/Integration
     patterns: ["*"]
     multi-ecosystem-group: all-dependencies
+    ignore:
+      # O teste usa a mesma versão de MariaDB da produção.
+      - dependency-name: "mariadb"
