@@ -2,7 +2,7 @@
 name: servicemailcow-test
 services:
   db:
-    image: mariadb:13.1.2
+    image: mariadb:12.3.3
     environment: {MARIADB_DATABASE: fb, MARIADB_USER: fb, MARIADB_PASSWORD: fb, MARIADB_RANDOM_ROOT_PASSWORD: "1"}
     healthcheck: {test: [CMD, healthcheck.sh, --connect, --innodb_initialized], interval: 2s, retries: 60}
     tmpfs: [/var/lib/mysql]
